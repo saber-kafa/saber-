@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dorm.mapper.AllocationRecordMapper">
+
+    <sql id="allocationColumns">
+        ar.id, ar.student_id, s.student_no, s.name AS student_name, s.class_name, s.gender,
+        ar.apartment_id, a.apartment_no, ar.room_id, r.room_no, ar.bed_no,
+        ar.allocation_type, ar.allocated_by, ar.allocated_at, ar.status, ar.remark
+    </sql>
+
+    <select id="selectAllocationPage" resultType="com.example.dorm.vo.AllocationVO">
+        SELECT
+        <include refid="allocationColumns"/>
+        FROM allocation_record ar
+        JOIN student s ON s.id = ar.student_id
+        LEFT JOIN apartment a ON a.id = ar.apartment_id
+        LEFT JOIN room r ON r.id = ar.room_id
+        <where>
+            <if test="q.studentId != null">
+                AND ar.student_id = #{q.studentId}
+            </if>
+            <if test="q.studentNo != null and q.studentNo != ''">
+                AND s.student_no LIKE CONCAT('%', #{q.studentNo}, '%')
+            </if>
+            <if test="q.studentName != null and q.studentName != ''">
+                AND s.name LIKE CONCAT('%', #{q.studentName}, '%')
+            </if>
+            <if test="q.allocationType != null and q.allocationType != ''">
+                AND ar.allocation_type = #{q.allocationType}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                AND ar.status = #{q.status}
+            </if>
+            <if test="q.apartmentId != null">
+                AND ar.apartment_id = #{q.apartmentId}
+            </if>
+            <if test="q.roomId != null">
+                AND ar.room_id = #{q.roomId}
+            </if>
+            <if test="q.startDate != null and q.startDate != ''">
+                AND ar.allocated_at &gt;= CONCAT(#{q.startDate}, ' 00:00:00')
+            </if>
+            <if test="q.endDate != null and q.endDate != ''">
+                AND ar.allocated_at &lt;= CONCAT(#{q.endDate}, ' 23:59:59')
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{q.keyword}, '%')
+                OR s.name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR r.room_no LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY ar.allocated_at DESC, ar.id DESC
+    </select>
+
+    <select id="selectByStudentId" resultType="com.example.dorm.vo.AllocationVO">
+        SELECT
+        <include refid="allocationColumns"/>
+        FROM allocation_record ar
+        JOIN student s ON s.id = ar.student_id
+        LEFT JOIN apartment a ON a.id = ar.apartment_id
+        LEFT JOIN room r ON r.id = ar.room_id
+        WHERE ar.student_id = #{studentId}
+        ORDER BY ar.allocated_at DESC, ar.id DESC
+    </select>
+
+    <update id="endActiveByStudent">
+        UPDATE allocation_record
+        SET status = 'ENDED'
+        WHERE student_id = #{studentId}
+          AND status = 'ACTIVE'
+    </update>
+
+    <select id="countActiveByStudent" resultType="int">
+        SELECT COUNT(*)
+        FROM allocation_record
+        WHERE student_id = #{studentId}
+          AND status = 'ACTIVE'
+    </select>
+
+</mapper>

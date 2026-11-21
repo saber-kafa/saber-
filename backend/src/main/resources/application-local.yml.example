@@ -1,0 +1,15 @@
+# ============================================================================
+#  本地私有配置模板
+#
+#  使用方法：把本文件复制为同目录下的 application-local.yml，然后把 password
+#           改成你自己 MySQL 的 root 密码。application-local.yml 已被 .gitignore
+#           忽略，不会提交到 Git，请放心填写真实密码。
+#
+#  Windows 命令行复制：
+#     copy application-local.yml.example application-local.yml
+# ============================================================================
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/dorm_db?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true
+    username: root
+    password: 你的MySQL密码

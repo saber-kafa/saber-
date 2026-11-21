@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dorm.mapper.DashboardMapper">
+
+    <select id="selectSummary" resultType="com.example.dorm.vo.DashboardSummaryVO">
+        SELECT
+            (SELECT COUNT(*) FROM apartment)                                  AS apartment_count,
+            (SELECT COUNT(*) FROM room)                                       AS room_count,
+            (SELECT COALESCE(SUM(r.capacity), 0) FROM room r)                 AS total_beds,
+            (SELECT COALESCE(SUM(r.occupied_count), 0) FROM room r)           AS occupied_beds,
+            (SELECT COUNT(*) FROM student s WHERE s.status = '已入住')         AS resident_students,
+            (SELECT COUNT(*) FROM student s WHERE s.room_id IS NULL)          AS unassigned_students
+    </select>
+
+    <select id="selectOccupancyByApartment" resultType="com.example.dorm.vo.ApartmentOccupancyVO">
+        SELECT a.id                                   AS apartment_id,
+               a.apartment_no,
+               a.name                                 AS apartment_name,
+               a.gender_type,
+               COUNT(r.id)                            AS room_count,
+               COALESCE(SUM(r.capacity), 0)           AS total_beds,
+               COALESCE(SUM(r.occupied_count), 0)     AS occupied_beds,
+               COALESCE(SUM(r.capacity), 0) - COALESCE(SUM(r.occupied_count), 0) AS free_beds,
+               CASE
+                   WHEN COALESCE(SUM(r.capacity), 0) = 0 THEN 0
+                   ELSE ROUND(SUM(r.occupied_count) * 100.0 / SUM(r.capacity), 2)
+                   END                                AS occupancy_rate
+        FROM apartment a
+                 LEFT JOIN room r ON r.apartment_id = a.id
+        GROUP BY a.id, a.apartment_no, a.name, a.gender_type
+        ORDER BY a.apartment_no
+    </select>
+
+    <select id="selectGenderDistribution" resultType="com.example.dorm.vo.NameValueVO">
+        SELECT s.gender AS name, COUNT(*) AS value
+        FROM student s
+        WHERE s.status = '已入住'
+        GROUP BY s.gender
+        ORDER BY s.gender
+    </select>
+
+    <select id="selectEthnicityDistribution" resultType="com.example.dorm.vo.NameValueVO">
+        SELECT s.ethnicity AS name, COUNT(*) AS value
+        FROM student s
+        WHERE s.status = '已入住'
+        GROUP BY s.ethnicity
+        ORDER BY value DESC
+    </select>
+
+</mapper>

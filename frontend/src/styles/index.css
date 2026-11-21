@@ -1,0 +1,108 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  background: #f0f2f5;
+  color: #303133;
+  font-size: 14px;
+}
+
+.page-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-bar {
+  margin-bottom: 14px;
+}
+
+.search-bar .el-form-item {
+  margin-bottom: 8px;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.stat-card {
+  border-radius: 10px;
+  padding: 18px 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  height: 108px;
+}
+
+.stat-card .label {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.stat-card .value {
+  font-size: 28px;
+  font-weight: 700;
+  margin-top: 8px;
+  line-height: 1.1;
+}
+
+.stat-card .unit {
+  font-size: 13px;
+  font-weight: 400;
+  margin-left: 4px;
+  opacity: 0.9;
+}
+
+.stat-card .icon {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 46px;
+  opacity: 0.18;
+}
+
+.muted {
+  color: #909399;
+  font-size: 12px;
+}
+
+.mt-10 {
+  margin-top: 10px;
+}
+
+.mb-10 {
+  margin-bottom: 10px;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.el-table .cell {
+  word-break: break-all;
+}

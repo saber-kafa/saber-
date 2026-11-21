@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dorm.mapper.ApartmentMapper">
+
+    <sql id="apartmentColumns">
+        a.id, a.apartment_no, a.name, a.floors, a.rooms_count, a.gender_type,
+        a.open_date, a.address, a.status, a.created_at,
+        (SELECT COUNT(*) FROM room r WHERE r.apartment_id = a.id) AS room_count,
+        (SELECT COALESCE(SUM(r.capacity), 0) FROM room r WHERE r.apartment_id = a.id) AS total_beds,
+        (SELECT COALESCE(SUM(r.occupied_count), 0) FROM room r WHERE r.apartment_id = a.id) AS occupied_beds
+    </sql>
+
+    <select id="selectApartmentPage" resultType="com.example.dorm.vo.ApartmentVO">
+        SELECT
+        <include refid="apartmentColumns"/>
+        FROM apartment a
+        <where>
+            <if test="q.apartmentNo != null and q.apartmentNo != ''">
+                AND a.apartment_no LIKE CONCAT('%', #{q.apartmentNo}, '%')
+            </if>
+            <if test="q.name != null and q.name != ''">
+                AND a.name LIKE CONCAT('%', #{q.name}, '%')
+            </if>
+            <if test="q.genderType != null and q.genderType != ''">
+                AND a.gender_type = #{q.genderType}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                AND a.status = #{q.status}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (a.apartment_no LIKE CONCAT('%', #{q.keyword}, '%')
+                OR a.name LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY a.apartment_no
+    </select>
+
+    <select id="selectApartmentDetail" resultType="com.example.dorm.vo.ApartmentVO">
+        SELECT
+        <include refid="apartmentColumns"/>
+        FROM apartment a
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectAllForSelect" resultType="com.example.dorm.vo.ApartmentVO">
+        SELECT
+        <include refid="apartmentColumns"/>
+        FROM apartment a
+        ORDER BY a.apartment_no
+    </select>
+
+    <update id="updateRoomsCount">
+        UPDATE apartment a
+        SET a.rooms_count = (SELECT COUNT(*) FROM room r WHERE r.apartment_id = a.id)
+        WHERE a.id = #{apartmentId}
+    </update>
+
+</mapper>

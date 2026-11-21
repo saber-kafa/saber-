@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dorm.mapper.RoomMapper">
+
+    <sql id="roomColumns">
+        r.id, r.room_no, r.apartment_id, r.floor_no, r.capacity, r.occupied_count,
+        r.fee, r.phone, r.status, r.created_at,
+        a.apartment_no, a.name AS apartment_name, a.gender_type,
+        (r.capacity - r.occupied_count) AS free_count
+    </sql>
+
+    <select id="selectRoomPage" resultType="com.example.dorm.vo.RoomVO">
+        SELECT
+        <include refid="roomColumns"/>
+        FROM room r
+        JOIN apartment a ON a.id = r.apartment_id
+        <where>
+            <if test="q.apartmentId != null">
+                AND r.apartment_id = #{q.apartmentId}
+            </if>
+            <if test="q.floorNo != null">
+                AND r.floor_no = #{q.floorNo}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                AND r.status = #{q.status}
+            </if>
+            <if test="q.hasFreeBed != null and q.hasFreeBed">
+                AND r.occupied_count &lt; r.capacity
+            </if>
+            <if test="q.roomNo != null and q.roomNo != ''">
+                AND r.room_no LIKE CONCAT('%', #{q.roomNo}, '%')
+            </if>
+            <if test="q.gender != null and q.gender != ''">
+                AND (a.gender_type = '混合' OR a.gender_type = #{q.gender})
+            </if>
+        </where>
+        ORDER BY r.apartment_id, r.floor_no, r.room_no
+    </select>
+
+    <select id="selectRoomDetail" resultType="com.example.dorm.vo.RoomVO">
+        SELECT
+        <include refid="roomColumns"/>
+        FROM room r
+        JOIN apartment a ON a.id = r.apartment_id
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="selectAvailableRooms" resultType="com.example.dorm.vo.RoomVO">
+        SELECT
+        <include refid="roomColumns"/>
+        FROM room r
+        JOIN apartment a ON a.id = r.apartment_id
+        WHERE r.status = '可用'
+          AND a.status = '正常'
+          AND r.occupied_count &lt; r.capacity
+        <if test="apartmentId != null">
+            AND r.apartment_id = #{apartmentId}
+        </if>
+        <if test="gender != null and gender != ''">
+            AND (a.gender_type = '混合' OR a.gender_type = #{gender})
+        </if>
+        ORDER BY r.apartment_id, r.floor_no, r.room_no
+    </select>
+
+</mapper>
